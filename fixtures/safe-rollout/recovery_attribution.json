@@ -1,0 +1,56 @@
+{
+  "action_efficacy": [
+    {
+      "action_id": "rollback-config-delta",
+      "efficacy_score": 78,
+      "efficacy_verdict": "improved_reliability",
+      "estimated_reliability_contribution": 0.11,
+      "reason_codes": ["ROOT_CAUSE_ACTION_MATCH", "ACTION_IMPROVED_RELIABILITY"]
+    }
+  ],
+  "attribution_id": "safe-rollout-attribution",
+  "confidence": 0.91,
+  "evidence_summary": {
+    "checkpoint_metrics": {
+      "continue_ratio": 1.0,
+      "pause_ratio": 0.0,
+      "rollback_ratio": 0.0
+    },
+    "restart_batch_plan_id": "safe-rollout-plan",
+    "root_cause_confidence": 0.9,
+    "root_cause_verdict": "likely_node_change"
+  },
+  "generated_at": "2026-04-24T01:15:00+00:00",
+  "incident_id": "incident-safe-001",
+  "network": "testnet-a",
+  "reason_codes": [
+    "BASELINE_BEATEN",
+    "CHECKPOINT_CONTINUE_DOMINANT",
+    "RECOVERY_CONFIRMED"
+  ],
+  "reason_text": {
+    "BASELINE_BEATEN": "The post-action reliability score is above baseline.",
+    "CHECKPOINT_CONTINUE_DOMINANT": "Checkpoint evidence is dominated by continue decisions.",
+    "RECOVERY_CONFIRMED": "Observed reliability improved enough to support a recovery verdict."
+  },
+  "recovery_attribution_schema_version": "1.0.0",
+  "recovery_verdict": "recovery_success",
+  "reliability_deltas": {
+    "availability_delta": 0.05,
+    "incident_rate_delta": -0.7,
+    "reliability_score_delta": 0.13,
+    "sync_delta": 0.04
+  },
+  "run_id": "demo-safe-001",
+  "runbook_threshold_recommendations": [
+    {
+      "action": "maintain",
+      "rationale": "The mitigation window improved reliability without rollback evidence.",
+      "recommendation_id": "maintain-current-thresholds",
+      "suggested_value": null,
+      "threshold": "checkpoint.min_live_voting_share"
+    }
+  ],
+  "schema_family": "pft.validator_recovery_outcome_attribution_output",
+  "source_path": "fixtures/safe-rollout/recovery_attribution.json"
+}

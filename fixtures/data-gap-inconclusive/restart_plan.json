@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-04-24T03:05:00+00:00",
+  "max_estimated_quorum_exposure": 0.47,
+  "network": "testnet-a",
+  "ordered_restart_batches": [
+    {
+      "validator_ids": ["val-gap-1"],
+      "verdict": "defer",
+      "reason_codes": ["MISSING_HEALTH_SIGNALS", "INSUFFICIENT_CAPACITY_EVIDENCE"]
+    }
+  ],
+  "plan_id": "data-gap-plan",
+  "reason_text": {
+    "MISSING_HEALTH_SIGNALS": "Required health signals were missing for one or more validators.",
+    "INSUFFICIENT_CAPACITY_EVIDENCE": "Capacity evidence was too sparse to stage the next batch safely."
+  },
+  "restart_batch_plan_schema_version": "1.0.0",
+  "run_id": "demo-gap-001",
+  "schema_family": "pft.replayable_validator_restart_batch_planner",
+  "source_path": "fixtures/data-gap-inconclusive/restart_plan.json",
+  "verdict_counts": {
+    "defer": 1,
+    "pause": 0,
+    "proceed": 0
+  },
+  "window_id": "window-gap-001"
+}

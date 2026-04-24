@@ -1,0 +1,338 @@
+{
+  "bundle_schema_version": "1.0.0",
+  "bundle_id": "safe-rollout-demo-safe-001-handoff",
+  "generated_at": "2026-04-24T12:46:07+00:00",
+  "scenario_id": "safe-rollout",
+  "overall_verdict": "safe_to_score",
+  "overall_confidence": 0.79,
+  "recommended_next_action": "deliver_bundle_to_scoring_or_operator_queue",
+  "reason_codes": [
+    "BASELINE_BEATEN",
+    "BATCH_SIZE_LIMIT",
+    "CHECKPOINT_CONTINUE_DOMINANT",
+    "CURRENT_BATCH_HEALTHY",
+    "ESTIMATED_QUORUM_WITHIN_MARGIN",
+    "ORDER_BY_ROLE_AND_PRIORITY",
+    "RECOVERY_CONFIRMED",
+    "WITHIN_THRESHOLDS"
+  ],
+  "handoff_sequence": [
+    {
+      "step": 1,
+      "module_key": "restart_planning",
+      "consumer": "checkpoint_tracking",
+      "purpose": "Use rehearsal plan risk and batch ordering as the rollout baseline."
+    },
+    {
+      "step": 2,
+      "module_key": "checkpoint_tracking",
+      "consumer": "recovery_attribution",
+      "purpose": "Confirm whether the active batch stayed healthy before evaluating mitigation efficacy."
+    },
+    {
+      "step": 3,
+      "module_key": "recovery_attribution",
+      "consumer": "threshold_calibration",
+      "purpose": "Tie mitigation outcome deltas to threshold recommendations and confidence."
+    },
+    {
+      "step": 4,
+      "module_key": "threshold_calibration",
+      "consumer": "downstream_scoring_or_operator_review",
+      "purpose": "Apply threshold posture without rereading every raw upstream artifact."
+    }
+  ],
+  "module_order": [
+    "restart_planning",
+    "checkpoint_tracking",
+    "recovery_attribution",
+    "threshold_calibration"
+  ],
+  "modules": {
+    "restart_planning": {
+      "module_key": "restart_planning",
+      "source_module": "restart_batch_planner",
+      "input_path": "fixtures/safe-rollout/restart_plan.json",
+      "source_schema_family": "pft.replayable_validator_restart_batch_planner",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-safe-001",
+        "generated_at": "2026-04-24T01:05:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "safe-rollout-plan"
+      },
+      "verdict": "proceed",
+      "reason_codes": [
+        "BATCH_SIZE_LIMIT",
+        "ESTIMATED_QUORUM_WITHIN_MARGIN",
+        "ORDER_BY_ROLE_AND_PRIORITY"
+      ],
+      "confidence": 1.0,
+      "recommended_next_action": "advance_to_checkpoint_tracking",
+      "evidence_refs": [
+        {
+          "type": "restart_batch",
+          "id": "batch-1",
+          "verdict": "proceed",
+          "validator_ids": [
+            "val-observer-1",
+            "val-rpc-1"
+          ],
+          "reason_codes": [
+            "ORDER_BY_ROLE_AND_PRIORITY",
+            "ESTIMATED_QUORUM_WITHIN_MARGIN"
+          ]
+        },
+        {
+          "type": "restart_batch",
+          "id": "batch-2",
+          "verdict": "proceed",
+          "validator_ids": [
+            "val-validator-1"
+          ],
+          "reason_codes": [
+            "ORDER_BY_ROLE_AND_PRIORITY",
+            "BATCH_SIZE_LIMIT"
+          ]
+        },
+        {
+          "type": "reason_text",
+          "id": "ORDER_BY_ROLE_AND_PRIORITY",
+          "detail": "Candidates are sorted by restart order and role weight."
+        },
+        {
+          "type": "reason_text",
+          "id": "ESTIMATED_QUORUM_WITHIN_MARGIN",
+          "detail": "Projected live voting share remains above the quorum floor."
+        }
+      ],
+      "summary": {
+        "plan_id": "safe-rollout-plan",
+        "window_id": "window-safe-001",
+        "batch_count": 2,
+        "max_estimated_quorum_exposure": 0.28,
+        "verdict_counts": {
+          "defer": 0,
+          "pause": 0,
+          "proceed": 2
+        }
+      }
+    },
+    "checkpoint_tracking": {
+      "module_key": "checkpoint_tracking",
+      "source_module": "rolling_restart_checkpoint_tracker",
+      "input_path": "fixtures/safe-rollout/checkpoint_decision.json",
+      "source_schema_family": "pft.rolling_restart_checkpoint_tracker_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-safe-001",
+        "generated_at": "2026-04-24T01:10:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "safe-checkpoint-001"
+      },
+      "verdict": "continue_batch",
+      "reason_codes": [
+        "CURRENT_BATCH_HEALTHY"
+      ],
+      "confidence": 0.79,
+      "recommended_next_action": "advance_to_next_batch",
+      "evidence_refs": [
+        {
+          "type": "reason_text",
+          "id": "CURRENT_BATCH_HEALTHY",
+          "detail": "The current batch recovered and remains above the configured health floors."
+        },
+        {
+          "type": "checkpoint_metrics",
+          "id": "safe-checkpoint-001",
+          "detail": {
+            "current_batch_peer_ratio": 0.93,
+            "current_batch_sync_share": 1.0,
+            "projected_live_peer_ratio": 0.9,
+            "projected_live_sync_share": 0.98,
+            "projected_live_voting_share": 0.79
+          }
+        }
+      ],
+      "summary": {
+        "checkpoint_id": "safe-checkpoint-001",
+        "current_batch": {
+          "batch_id": "batch-01",
+          "validator_ids": [
+            "val-observer-1",
+            "val-rpc-1"
+          ]
+        },
+        "next_batch": {
+          "batch_id": "batch-02",
+          "validator_ids": [
+            "val-validator-1"
+          ]
+        },
+        "metrics": {
+          "current_batch_peer_ratio": 0.93,
+          "current_batch_sync_share": 1.0,
+          "projected_live_peer_ratio": 0.9,
+          "projected_live_sync_share": 0.98,
+          "projected_live_voting_share": 0.79
+        }
+      }
+    },
+    "recovery_attribution": {
+      "module_key": "recovery_attribution",
+      "source_module": "validator_recovery_outcome_attribution",
+      "input_path": "fixtures/safe-rollout/recovery_attribution.json",
+      "source_schema_family": "pft.validator_recovery_outcome_attribution_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-safe-001",
+        "generated_at": "2026-04-24T01:15:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "safe-rollout-attribution"
+      },
+      "verdict": "recovery_success",
+      "reason_codes": [
+        "BASELINE_BEATEN",
+        "CHECKPOINT_CONTINUE_DOMINANT",
+        "RECOVERY_CONFIRMED"
+      ],
+      "confidence": 0.91,
+      "recommended_next_action": "use_bundle_for_scoring",
+      "evidence_refs": [
+        {
+          "type": "reason_text",
+          "id": "BASELINE_BEATEN",
+          "detail": "The post-action reliability score is above baseline."
+        },
+        {
+          "type": "reason_text",
+          "id": "CHECKPOINT_CONTINUE_DOMINANT",
+          "detail": "Checkpoint evidence is dominated by continue decisions."
+        },
+        {
+          "type": "reason_text",
+          "id": "RECOVERY_CONFIRMED",
+          "detail": "Observed reliability improved enough to support a recovery verdict."
+        },
+        {
+          "type": "action_efficacy",
+          "id": "rollback-config-delta",
+          "detail": {
+            "action_id": "rollback-config-delta",
+            "efficacy_score": 78,
+            "efficacy_verdict": "improved_reliability",
+            "estimated_reliability_contribution": 0.11,
+            "reason_codes": [
+              "ROOT_CAUSE_ACTION_MATCH",
+              "ACTION_IMPROVED_RELIABILITY"
+            ]
+          }
+        },
+        {
+          "type": "runbook_threshold_recommendation",
+          "id": "maintain-current-thresholds",
+          "detail": {
+            "action": "maintain",
+            "rationale": "The mitigation window improved reliability without rollback evidence.",
+            "recommendation_id": "maintain-current-thresholds",
+            "suggested_value": null,
+            "threshold": "checkpoint.min_live_voting_share"
+          }
+        }
+      ],
+      "summary": {
+        "incident_id": "incident-safe-001",
+        "attribution_id": "safe-rollout-attribution",
+        "reliability_deltas": {
+          "availability_delta": 0.05,
+          "incident_rate_delta": -0.7,
+          "reliability_score_delta": 0.13,
+          "sync_delta": 0.04
+        },
+        "evidence_summary": {
+          "checkpoint_metrics": {
+            "continue_ratio": 1.0,
+            "pause_ratio": 0.0,
+            "rollback_ratio": 0.0
+          },
+          "restart_batch_plan_id": "safe-rollout-plan",
+          "root_cause_confidence": 0.9,
+          "root_cause_verdict": "likely_node_change"
+        }
+      }
+    },
+    "threshold_calibration": {
+      "module_key": "threshold_calibration",
+      "source_module": "validator_runbook_threshold_calibration",
+      "input_path": "fixtures/safe-rollout/threshold_calibration.json",
+      "source_schema_family": "pft.validator_runbook_threshold_calibration_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-safe-001",
+        "generated_at": "2026-04-24T01:20:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "safe-rollout-thresholds"
+      },
+      "verdict": "maintain",
+      "reason_codes": [
+        "WITHIN_THRESHOLDS"
+      ],
+      "confidence": 0.9,
+      "recommended_next_action": "keep_current_threshold_profile",
+      "evidence_refs": [
+        {
+          "type": "recommended_profile",
+          "id": "balanced",
+          "detail": {
+            "profile_id": "balanced",
+            "chosen_action": "continue",
+            "expected_action": "continue",
+            "timing_delta_minutes": 0,
+            "confidence": 0.9,
+            "reason_codes": [
+              "WITHIN_THRESHOLDS"
+            ],
+            "recommended_changes": []
+          }
+        }
+      ],
+      "summary": {
+        "replay_id": "safe-rollout-thresholds",
+        "window_id": "window-safe-001",
+        "recommended_profile_id": "balanced",
+        "recommended_profile_label": "Balanced restart threshold profile",
+        "chosen_action": "continue"
+      }
+    }
+  },
+  "evidence_index": [
+    {
+      "module_key": "restart_planning",
+      "input_path": "fixtures/safe-rollout/restart_plan.json",
+      "verdict": "proceed",
+      "recommended_next_action": "advance_to_checkpoint_tracking"
+    },
+    {
+      "module_key": "checkpoint_tracking",
+      "input_path": "fixtures/safe-rollout/checkpoint_decision.json",
+      "verdict": "continue_batch",
+      "recommended_next_action": "advance_to_next_batch"
+    },
+    {
+      "module_key": "recovery_attribution",
+      "input_path": "fixtures/safe-rollout/recovery_attribution.json",
+      "verdict": "recovery_success",
+      "recommended_next_action": "use_bundle_for_scoring"
+    },
+    {
+      "module_key": "threshold_calibration",
+      "input_path": "fixtures/safe-rollout/threshold_calibration.json",
+      "verdict": "maintain",
+      "recommended_next_action": "keep_current_threshold_profile"
+    }
+  ],
+  "consumer_guidance": {
+    "scoring_workflow": "Trust overall_verdict, overall_confidence, recommended_next_action, and per-module summaries before opening raw inputs.",
+    "manual_review_workflow": "Open raw inputs only when overall_verdict is manual_review_required or rollback_recommended, or when a module summary omits evidence needed for adjudication."
+  }
+}

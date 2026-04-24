@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pft-validator-reliability-evidence-handoff-adapter"
+version = "0.1.0"
+description = "Public adapter for consolidating validator reliability evidence into one normalized handoff bundle."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "OpenAI Codex"}]
+dependencies = []
+
+[project.scripts]
+pft-validator-handoff = "pft_validator_reliability_evidence_handoff_adapter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

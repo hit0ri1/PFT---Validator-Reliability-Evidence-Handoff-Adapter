@@ -1,0 +1,56 @@
+{
+  "action_efficacy": [
+    {
+      "action_id": "peer-reseed",
+      "efficacy_score": 12,
+      "efficacy_verdict": "worsened_reliability",
+      "estimated_reliability_contribution": -0.09,
+      "reason_codes": ["ACTION_WORSENED_RELIABILITY"]
+    }
+  ],
+  "attribution_id": "rollback-backfire-attribution",
+  "confidence": 0.94,
+  "evidence_summary": {
+    "checkpoint_metrics": {
+      "continue_ratio": 0.0,
+      "pause_ratio": 0.25,
+      "rollback_ratio": 0.75
+    },
+    "restart_batch_plan_id": "rollback-backfire-plan",
+    "root_cause_confidence": 0.92,
+    "root_cause_verdict": "likely_bad_config_push"
+  },
+  "generated_at": "2026-04-24T02:15:00+00:00",
+  "incident_id": "incident-backfire-001",
+  "network": "testnet-a",
+  "reason_codes": [
+    "ROLLBACK_DOMINANT",
+    "RELIABILITY_REGRESSED",
+    "BACKFIRE_DETECTED"
+  ],
+  "reason_text": {
+    "ROLLBACK_DOMINANT": "Checkpoint evidence is dominated by rollback decisions.",
+    "RELIABILITY_REGRESSED": "Observed reliability deteriorated after the action window.",
+    "BACKFIRE_DETECTED": "The mitigation path materially worsened reliability."
+  },
+  "recovery_attribution_schema_version": "1.0.0",
+  "recovery_verdict": "backfire_detected",
+  "reliability_deltas": {
+    "availability_delta": -0.11,
+    "incident_rate_delta": 0.9,
+    "reliability_score_delta": -0.19,
+    "sync_delta": -0.14
+  },
+  "run_id": "demo-backfire-001",
+  "runbook_threshold_recommendations": [
+    {
+      "action": "tighten",
+      "rationale": "The failed window indicates rollback thresholds should trigger sooner.",
+      "recommendation_id": "tighten-rollback-thresholds",
+      "suggested_value": 0.5,
+      "threshold": "checkpoint.min_live_voting_share"
+    }
+  ],
+  "schema_family": "pft.validator_recovery_outcome_attribution_output",
+  "source_path": "fixtures/rollback-backfire/recovery_attribution.json"
+}

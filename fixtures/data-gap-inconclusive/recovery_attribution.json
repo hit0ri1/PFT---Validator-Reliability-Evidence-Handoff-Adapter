@@ -1,0 +1,56 @@
+{
+  "action_efficacy": [
+    {
+      "action_id": "observer-coverage-check",
+      "efficacy_score": 0,
+      "efficacy_verdict": "not_assessable",
+      "estimated_reliability_contribution": 0.0,
+      "reason_codes": ["ACTION_NOT_ASSESSABLE"]
+    }
+  ],
+  "attribution_id": "data-gap-attribution",
+  "confidence": 0.42,
+  "evidence_summary": {
+    "checkpoint_metrics": {
+      "continue_ratio": 0.0,
+      "pause_ratio": 1.0,
+      "rollback_ratio": 0.0
+    },
+    "restart_batch_plan_id": "data-gap-plan",
+    "root_cause_confidence": 0.31,
+    "root_cause_verdict": "not_comparable"
+  },
+  "generated_at": "2026-04-24T03:15:00+00:00",
+  "incident_id": "incident-gap-001",
+  "network": "testnet-a",
+  "reason_codes": [
+    "BASELINE_NOT_COMPARABLE",
+    "MISSING_POST_ACTION_TELEMETRY",
+    "DATA_GAP"
+  ],
+  "reason_text": {
+    "BASELINE_NOT_COMPARABLE": "Baseline evidence is not comparable to the current window.",
+    "MISSING_POST_ACTION_TELEMETRY": "Post-action telemetry coverage is insufficient.",
+    "DATA_GAP": "The action window cannot be scored conclusively."
+  },
+  "recovery_attribution_schema_version": "1.0.0",
+  "recovery_verdict": "data_gap",
+  "reliability_deltas": {
+    "availability_delta": null,
+    "incident_rate_delta": null,
+    "reliability_score_delta": null,
+    "sync_delta": null
+  },
+  "run_id": "demo-gap-001",
+  "runbook_threshold_recommendations": [
+    {
+      "action": "pause",
+      "rationale": "Threshold posture should remain conservative until evidence quality improves.",
+      "recommendation_id": "pause-until-data-recovers",
+      "suggested_value": null,
+      "threshold": "checkpoint.min_live_voting_share"
+    }
+  ],
+  "schema_family": "pft.validator_recovery_outcome_attribution_output",
+  "source_path": "fixtures/data-gap-inconclusive/recovery_attribution.json"
+}

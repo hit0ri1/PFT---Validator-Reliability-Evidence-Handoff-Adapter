@@ -1,0 +1,37 @@
+{
+  "decision_order": [
+    "filter manual holds and rollback triggers",
+    "require readiness and sync",
+    "group by configured order under batch size and restart cost limits"
+  ],
+  "generated_at": "2026-04-24T01:05:00+00:00",
+  "max_estimated_quorum_exposure": 0.28,
+  "network": "testnet-a",
+  "ordered_restart_batches": [
+    {
+      "validator_ids": ["val-observer-1", "val-rpc-1"],
+      "verdict": "proceed",
+      "reason_codes": ["ORDER_BY_ROLE_AND_PRIORITY", "ESTIMATED_QUORUM_WITHIN_MARGIN"]
+    },
+    {
+      "validator_ids": ["val-validator-1"],
+      "verdict": "proceed",
+      "reason_codes": ["ORDER_BY_ROLE_AND_PRIORITY", "BATCH_SIZE_LIMIT"]
+    }
+  ],
+  "plan_id": "safe-rollout-plan",
+  "reason_text": {
+    "ORDER_BY_ROLE_AND_PRIORITY": "Candidates are sorted by restart order and role weight.",
+    "ESTIMATED_QUORUM_WITHIN_MARGIN": "Projected live voting share remains above the quorum floor."
+  },
+  "restart_batch_plan_schema_version": "1.0.0",
+  "run_id": "demo-safe-001",
+  "schema_family": "pft.replayable_validator_restart_batch_planner",
+  "source_path": "fixtures/safe-rollout/restart_plan.json",
+  "verdict_counts": {
+    "defer": 0,
+    "pause": 0,
+    "proceed": 2
+  },
+  "window_id": "window-safe-001"
+}

@@ -1,0 +1,27 @@
+{
+  "checkpoint_id": "gap-checkpoint-001",
+  "checkpoint_tracker_schema_version": "1.0.0",
+  "current_batch": {
+    "batch_id": "batch-gap-01",
+    "validator_ids": ["val-gap-1"]
+  },
+  "generated_at": "2026-04-24T03:10:00+00:00",
+  "metrics": {
+    "current_batch_peer_ratio": 0.61,
+    "current_batch_sync_share": 0.68,
+    "projected_live_peer_ratio": 0.58,
+    "projected_live_sync_share": 0.66,
+    "projected_live_voting_share": 0.71
+  },
+  "network": "testnet-a",
+  "next_batch": null,
+  "reason_codes": ["MISSING_PEER_SAMPLE", "PAUSE_FOR_DATA_QUALITY"],
+  "reason_text": {
+    "MISSING_PEER_SAMPLE": "Peer health coverage is incomplete for the current batch.",
+    "PAUSE_FOR_DATA_QUALITY": "Checkpoint progression should pause until missing signals are backfilled."
+  },
+  "run_id": "demo-gap-001",
+  "schema_family": "pft.rolling_restart_checkpoint_tracker_output",
+  "source_path": "fixtures/data-gap-inconclusive/checkpoint_decision.json",
+  "verdict": "pause_batch"
+}

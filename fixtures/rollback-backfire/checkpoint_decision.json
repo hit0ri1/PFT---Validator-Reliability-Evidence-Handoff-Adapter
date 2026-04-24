@@ -1,0 +1,27 @@
+{
+  "checkpoint_id": "backfire-checkpoint-001",
+  "checkpoint_tracker_schema_version": "1.0.0",
+  "current_batch": {
+    "batch_id": "batch-02",
+    "validator_ids": ["val-c"]
+  },
+  "generated_at": "2026-04-24T02:10:00+00:00",
+  "metrics": {
+    "current_batch_peer_ratio": 0.41,
+    "current_batch_sync_share": 0.52,
+    "projected_live_peer_ratio": 0.38,
+    "projected_live_sync_share": 0.49,
+    "projected_live_voting_share": 0.44
+  },
+  "network": "testnet-a",
+  "next_batch": null,
+  "reason_codes": ["CURRENT_BATCH_SYNC_LOSS", "ROLLBACK_THRESHOLD_BREACHED"],
+  "reason_text": {
+    "CURRENT_BATCH_SYNC_LOSS": "The restarted batch failed to recover sync share.",
+    "ROLLBACK_THRESHOLD_BREACHED": "Projected live voting share and peer health fell below rollback floors."
+  },
+  "run_id": "demo-backfire-001",
+  "schema_family": "pft.rolling_restart_checkpoint_tracker_output",
+  "source_path": "fixtures/rollback-backfire/checkpoint_decision.json",
+  "verdict": "rollback_batch"
+}

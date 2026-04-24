@@ -1,0 +1,37 @@
+{
+  "schema_family": "pft.validator_runbook_threshold_calibration_output",
+  "schema_version": "1.0.0",
+  "run_id": "demo-safe-001",
+  "replay_id": "safe-rollout-thresholds",
+  "window_id": "window-safe-001",
+  "generated_at": "2026-04-24T01:20:00+00:00",
+  "network": "testnet-a",
+  "profiles": [
+    {
+      "profile_id": "balanced",
+      "label": "Balanced restart threshold profile",
+      "calibration_verdict": {
+        "profile_id": "balanced",
+        "chosen_action": "continue",
+        "expected_action": "continue",
+        "timing_delta_minutes": 0,
+        "confidence": 0.9,
+        "reason_codes": ["WITHIN_THRESHOLDS"],
+        "recommended_changes": []
+      }
+    }
+  ],
+  "calibration_recommendation": {
+    "recommended_profile_id": "balanced",
+    "recommended_profile_label": "Balanced restart threshold profile",
+    "confidence": 0.9,
+    "reason_codes": ["WITHIN_THRESHOLDS"],
+    "projected_tradeoffs": {
+      "safety_gain": 0.2,
+      "false_pause_exposure": 0.0,
+      "missed_risk_exposure": 0.0,
+      "retained_reliability_value": 1.0
+    },
+    "threshold_change_summary": []
+  }
+}

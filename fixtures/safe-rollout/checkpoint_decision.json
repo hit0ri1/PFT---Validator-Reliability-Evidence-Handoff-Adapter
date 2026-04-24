@@ -1,0 +1,29 @@
+{
+  "checkpoint_id": "safe-checkpoint-001",
+  "checkpoint_tracker_schema_version": "1.0.0",
+  "current_batch": {
+    "batch_id": "batch-01",
+    "validator_ids": ["val-observer-1", "val-rpc-1"]
+  },
+  "generated_at": "2026-04-24T01:10:00+00:00",
+  "metrics": {
+    "current_batch_peer_ratio": 0.93,
+    "current_batch_sync_share": 1.0,
+    "projected_live_peer_ratio": 0.9,
+    "projected_live_sync_share": 0.98,
+    "projected_live_voting_share": 0.79
+  },
+  "network": "testnet-a",
+  "next_batch": {
+    "batch_id": "batch-02",
+    "validator_ids": ["val-validator-1"]
+  },
+  "reason_codes": ["CURRENT_BATCH_HEALTHY"],
+  "reason_text": {
+    "CURRENT_BATCH_HEALTHY": "The current batch recovered and remains above the configured health floors."
+  },
+  "run_id": "demo-safe-001",
+  "schema_family": "pft.rolling_restart_checkpoint_tracker_output",
+  "source_path": "fixtures/safe-rollout/checkpoint_decision.json",
+  "verdict": "continue_batch"
+}

@@ -1,0 +1,48 @@
+{
+  "schema_family": "pft.validator_runbook_threshold_calibration_output",
+  "schema_version": "1.0.0",
+  "run_id": "demo-gap-001",
+  "replay_id": "data-gap-thresholds",
+  "window_id": "window-gap-001",
+  "generated_at": "2026-04-24T03:20:00+00:00",
+  "network": "testnet-a",
+  "profiles": [
+    {
+      "profile_id": "degraded-data",
+      "label": "Degraded data profile",
+      "calibration_verdict": {
+        "profile_id": "degraded-data",
+        "chosen_action": "pause",
+        "expected_action": "pause",
+        "timing_delta_minutes": 0,
+        "confidence": 0.77,
+        "reason_codes": ["DEGRADED_DATA_POLICY"],
+        "recommended_changes": [
+          {
+            "target": "missing_signal_tolerance",
+            "direction": "hold",
+            "reason_codes": ["REQUIRE_DATA_BACKFILL"]
+          }
+        ]
+      }
+    }
+  ],
+  "calibration_recommendation": {
+    "recommended_profile_id": "degraded-data",
+    "recommended_profile_label": "Degraded data profile",
+    "confidence": 0.77,
+    "reason_codes": ["DEGRADED_DATA_POLICY", "REQUIRE_DATA_BACKFILL"],
+    "projected_tradeoffs": {
+      "safety_gain": 0.48,
+      "false_pause_exposure": 0.08,
+      "missed_risk_exposure": 0.0,
+      "retained_reliability_value": 0.63
+    },
+    "threshold_change_summary": [
+      {
+        "change": "missing_signal_tolerance:hold",
+        "supporting_profiles": 1
+      }
+    ]
+  }
+}

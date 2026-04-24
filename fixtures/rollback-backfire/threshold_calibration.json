@@ -1,0 +1,48 @@
+{
+  "schema_family": "pft.validator_runbook_threshold_calibration_output",
+  "schema_version": "1.0.0",
+  "run_id": "demo-backfire-001",
+  "replay_id": "rollback-backfire-thresholds",
+  "window_id": "window-backfire-001",
+  "generated_at": "2026-04-24T02:20:00+00:00",
+  "network": "testnet-a",
+  "profiles": [
+    {
+      "profile_id": "tight-rollback",
+      "label": "Tighter rollback profile",
+      "calibration_verdict": {
+        "profile_id": "tight-rollback",
+        "chosen_action": "rollback",
+        "expected_action": "rollback",
+        "timing_delta_minutes": 0,
+        "confidence": 0.93,
+        "reason_codes": ["ROLLBACK_MATCH"],
+        "recommended_changes": [
+          {
+            "target": "rollback_thresholds",
+            "direction": "tighten",
+            "reason_codes": ["EARLIER_CONTAINMENT_REQUIRED"]
+          }
+        ]
+      }
+    }
+  ],
+  "calibration_recommendation": {
+    "recommended_profile_id": "tight-rollback",
+    "recommended_profile_label": "Tighter rollback profile",
+    "confidence": 0.93,
+    "reason_codes": ["ROLLBACK_MATCH", "EARLIER_CONTAINMENT_REQUIRED"],
+    "projected_tradeoffs": {
+      "safety_gain": 0.82,
+      "false_pause_exposure": 0.02,
+      "missed_risk_exposure": 0.0,
+      "retained_reliability_value": 0.91
+    },
+    "threshold_change_summary": [
+      {
+        "change": "rollback_thresholds:tighten",
+        "supporting_profiles": 1
+      }
+    ]
+  }
+}

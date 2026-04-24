@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/reliability_evidence_bundle.schema.json",
+  "title": "Validator Reliability Evidence Bundle",
+  "type": "object",
+  "required": [
+    "bundle_schema_version",
+    "bundle_id",
+    "generated_at",
+    "scenario_id",
+    "overall_verdict",
+    "recommended_next_action",
+    "handoff_sequence",
+    "modules",
+    "evidence_index"
+  ],
+  "properties": {
+    "bundle_schema_version": {
+      "type": "string"
+    },
+    "bundle_id": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "overall_verdict": {
+      "type": "string"
+    },
+    "overall_confidence": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "recommended_next_action": {
+      "type": "string"
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoff_sequence": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "module_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modules": {
+      "type": "object"
+    },
+    "evidence_index": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "consumer_guidance": {
+      "type": "object"
+    }
+  }
+}

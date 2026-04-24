@@ -1,0 +1,341 @@
+{
+  "bundle_schema_version": "1.0.0",
+  "bundle_id": "data-gap-inconclusive-demo-gap-001-handoff",
+  "generated_at": "2026-04-24T12:46:01+00:00",
+  "scenario_id": "data-gap-inconclusive",
+  "overall_verdict": "manual_review_required",
+  "overall_confidence": 0.42,
+  "recommended_next_action": "route_to_operator_review_for_missing_or_non_comparable_evidence",
+  "reason_codes": [
+    "BASELINE_NOT_COMPARABLE",
+    "DATA_GAP",
+    "DEGRADED_DATA_POLICY",
+    "INSUFFICIENT_CAPACITY_EVIDENCE",
+    "MISSING_HEALTH_SIGNALS",
+    "MISSING_PEER_SAMPLE",
+    "MISSING_POST_ACTION_TELEMETRY",
+    "PAUSE_FOR_DATA_QUALITY",
+    "REQUIRE_DATA_BACKFILL"
+  ],
+  "handoff_sequence": [
+    {
+      "step": 1,
+      "module_key": "restart_planning",
+      "consumer": "checkpoint_tracking",
+      "purpose": "Use rehearsal plan risk and batch ordering as the rollout baseline."
+    },
+    {
+      "step": 2,
+      "module_key": "checkpoint_tracking",
+      "consumer": "recovery_attribution",
+      "purpose": "Confirm whether the active batch stayed healthy before evaluating mitigation efficacy."
+    },
+    {
+      "step": 3,
+      "module_key": "recovery_attribution",
+      "consumer": "threshold_calibration",
+      "purpose": "Tie mitigation outcome deltas to threshold recommendations and confidence."
+    },
+    {
+      "step": 4,
+      "module_key": "threshold_calibration",
+      "consumer": "downstream_scoring_or_operator_review",
+      "purpose": "Apply threshold posture without rereading every raw upstream artifact."
+    }
+  ],
+  "module_order": [
+    "restart_planning",
+    "checkpoint_tracking",
+    "recovery_attribution",
+    "threshold_calibration"
+  ],
+  "modules": {
+    "restart_planning": {
+      "module_key": "restart_planning",
+      "source_module": "restart_batch_planner",
+      "input_path": "fixtures/data-gap-inconclusive/restart_plan.json",
+      "source_schema_family": "pft.replayable_validator_restart_batch_planner",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-gap-001",
+        "generated_at": "2026-04-24T03:05:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "data-gap-plan"
+      },
+      "verdict": "defer",
+      "reason_codes": [
+        "INSUFFICIENT_CAPACITY_EVIDENCE",
+        "MISSING_HEALTH_SIGNALS"
+      ],
+      "confidence": 0.0,
+      "recommended_next_action": "resequence_or_wait_for_capacity",
+      "evidence_refs": [
+        {
+          "type": "restart_batch",
+          "id": "batch-1",
+          "verdict": "defer",
+          "validator_ids": [
+            "val-gap-1"
+          ],
+          "reason_codes": [
+            "MISSING_HEALTH_SIGNALS",
+            "INSUFFICIENT_CAPACITY_EVIDENCE"
+          ]
+        },
+        {
+          "type": "reason_text",
+          "id": "MISSING_HEALTH_SIGNALS",
+          "detail": "Required health signals were missing for one or more validators."
+        },
+        {
+          "type": "reason_text",
+          "id": "INSUFFICIENT_CAPACITY_EVIDENCE",
+          "detail": "Capacity evidence was too sparse to stage the next batch safely."
+        }
+      ],
+      "summary": {
+        "plan_id": "data-gap-plan",
+        "window_id": "window-gap-001",
+        "batch_count": 1,
+        "max_estimated_quorum_exposure": 0.47,
+        "verdict_counts": {
+          "defer": 1,
+          "pause": 0,
+          "proceed": 0
+        }
+      }
+    },
+    "checkpoint_tracking": {
+      "module_key": "checkpoint_tracking",
+      "source_module": "rolling_restart_checkpoint_tracker",
+      "input_path": "fixtures/data-gap-inconclusive/checkpoint_decision.json",
+      "source_schema_family": "pft.rolling_restart_checkpoint_tracker_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-gap-001",
+        "generated_at": "2026-04-24T03:10:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "gap-checkpoint-001"
+      },
+      "verdict": "pause_batch",
+      "reason_codes": [
+        "MISSING_PEER_SAMPLE",
+        "PAUSE_FOR_DATA_QUALITY"
+      ],
+      "confidence": 0.58,
+      "recommended_next_action": "pause_rollout_and_review_signals",
+      "evidence_refs": [
+        {
+          "type": "reason_text",
+          "id": "MISSING_PEER_SAMPLE",
+          "detail": "Peer health coverage is incomplete for the current batch."
+        },
+        {
+          "type": "reason_text",
+          "id": "PAUSE_FOR_DATA_QUALITY",
+          "detail": "Checkpoint progression should pause until missing signals are backfilled."
+        },
+        {
+          "type": "checkpoint_metrics",
+          "id": "gap-checkpoint-001",
+          "detail": {
+            "current_batch_peer_ratio": 0.61,
+            "current_batch_sync_share": 0.68,
+            "projected_live_peer_ratio": 0.58,
+            "projected_live_sync_share": 0.66,
+            "projected_live_voting_share": 0.71
+          }
+        }
+      ],
+      "summary": {
+        "checkpoint_id": "gap-checkpoint-001",
+        "current_batch": {
+          "batch_id": "batch-gap-01",
+          "validator_ids": [
+            "val-gap-1"
+          ]
+        },
+        "next_batch": null,
+        "metrics": {
+          "current_batch_peer_ratio": 0.61,
+          "current_batch_sync_share": 0.68,
+          "projected_live_peer_ratio": 0.58,
+          "projected_live_sync_share": 0.66,
+          "projected_live_voting_share": 0.71
+        }
+      }
+    },
+    "recovery_attribution": {
+      "module_key": "recovery_attribution",
+      "source_module": "validator_recovery_outcome_attribution",
+      "input_path": "fixtures/data-gap-inconclusive/recovery_attribution.json",
+      "source_schema_family": "pft.validator_recovery_outcome_attribution_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-gap-001",
+        "generated_at": "2026-04-24T03:15:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "data-gap-attribution"
+      },
+      "verdict": "data_gap",
+      "reason_codes": [
+        "BASELINE_NOT_COMPARABLE",
+        "MISSING_POST_ACTION_TELEMETRY",
+        "DATA_GAP"
+      ],
+      "confidence": 0.42,
+      "recommended_next_action": "manual_review_for_missing_evidence",
+      "evidence_refs": [
+        {
+          "type": "reason_text",
+          "id": "BASELINE_NOT_COMPARABLE",
+          "detail": "Baseline evidence is not comparable to the current window."
+        },
+        {
+          "type": "reason_text",
+          "id": "MISSING_POST_ACTION_TELEMETRY",
+          "detail": "Post-action telemetry coverage is insufficient."
+        },
+        {
+          "type": "reason_text",
+          "id": "DATA_GAP",
+          "detail": "The action window cannot be scored conclusively."
+        },
+        {
+          "type": "action_efficacy",
+          "id": "observer-coverage-check",
+          "detail": {
+            "action_id": "observer-coverage-check",
+            "efficacy_score": 0,
+            "efficacy_verdict": "not_assessable",
+            "estimated_reliability_contribution": 0.0,
+            "reason_codes": [
+              "ACTION_NOT_ASSESSABLE"
+            ]
+          }
+        },
+        {
+          "type": "runbook_threshold_recommendation",
+          "id": "pause-until-data-recovers",
+          "detail": {
+            "action": "pause",
+            "rationale": "Threshold posture should remain conservative until evidence quality improves.",
+            "recommendation_id": "pause-until-data-recovers",
+            "suggested_value": null,
+            "threshold": "checkpoint.min_live_voting_share"
+          }
+        }
+      ],
+      "summary": {
+        "incident_id": "incident-gap-001",
+        "attribution_id": "data-gap-attribution",
+        "reliability_deltas": {
+          "availability_delta": null,
+          "incident_rate_delta": null,
+          "reliability_score_delta": null,
+          "sync_delta": null
+        },
+        "evidence_summary": {
+          "checkpoint_metrics": {
+            "continue_ratio": 0.0,
+            "pause_ratio": 1.0,
+            "rollback_ratio": 0.0
+          },
+          "restart_batch_plan_id": "data-gap-plan",
+          "root_cause_confidence": 0.31,
+          "root_cause_verdict": "not_comparable"
+        }
+      }
+    },
+    "threshold_calibration": {
+      "module_key": "threshold_calibration",
+      "source_module": "validator_runbook_threshold_calibration",
+      "input_path": "fixtures/data-gap-inconclusive/threshold_calibration.json",
+      "source_schema_family": "pft.validator_runbook_threshold_calibration_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-gap-001",
+        "generated_at": "2026-04-24T03:20:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "data-gap-thresholds"
+      },
+      "verdict": "pause",
+      "reason_codes": [
+        "DEGRADED_DATA_POLICY",
+        "REQUIRE_DATA_BACKFILL"
+      ],
+      "confidence": 0.77,
+      "recommended_next_action": "adopt_profile_and_gate_next_step",
+      "evidence_refs": [
+        {
+          "type": "recommended_profile",
+          "id": "degraded-data",
+          "detail": {
+            "profile_id": "degraded-data",
+            "chosen_action": "pause",
+            "expected_action": "pause",
+            "timing_delta_minutes": 0,
+            "confidence": 0.77,
+            "reason_codes": [
+              "DEGRADED_DATA_POLICY"
+            ],
+            "recommended_changes": [
+              {
+                "target": "missing_signal_tolerance",
+                "direction": "hold",
+                "reason_codes": [
+                  "REQUIRE_DATA_BACKFILL"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "threshold_change_summary",
+          "id": "1",
+          "detail": {
+            "change": "missing_signal_tolerance:hold",
+            "supporting_profiles": 1
+          }
+        }
+      ],
+      "summary": {
+        "replay_id": "data-gap-thresholds",
+        "window_id": "window-gap-001",
+        "recommended_profile_id": "degraded-data",
+        "recommended_profile_label": "Degraded data profile",
+        "chosen_action": "pause"
+      }
+    }
+  },
+  "evidence_index": [
+    {
+      "module_key": "restart_planning",
+      "input_path": "fixtures/data-gap-inconclusive/restart_plan.json",
+      "verdict": "defer",
+      "recommended_next_action": "resequence_or_wait_for_capacity"
+    },
+    {
+      "module_key": "checkpoint_tracking",
+      "input_path": "fixtures/data-gap-inconclusive/checkpoint_decision.json",
+      "verdict": "pause_batch",
+      "recommended_next_action": "pause_rollout_and_review_signals"
+    },
+    {
+      "module_key": "recovery_attribution",
+      "input_path": "fixtures/data-gap-inconclusive/recovery_attribution.json",
+      "verdict": "data_gap",
+      "recommended_next_action": "manual_review_for_missing_evidence"
+    },
+    {
+      "module_key": "threshold_calibration",
+      "input_path": "fixtures/data-gap-inconclusive/threshold_calibration.json",
+      "verdict": "pause",
+      "recommended_next_action": "adopt_profile_and_gate_next_step"
+    }
+  ],
+  "consumer_guidance": {
+    "scoring_workflow": "Trust overall_verdict, overall_confidence, recommended_next_action, and per-module summaries before opening raw inputs.",
+    "manual_review_workflow": "Open raw inputs only when overall_verdict is manual_review_required or rollback_recommended, or when a module summary omits evidence needed for adjudication."
+  }
+}

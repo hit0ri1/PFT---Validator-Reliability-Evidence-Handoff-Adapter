@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-04-24T02:05:00+00:00",
+  "max_estimated_quorum_exposure": 0.52,
+  "network": "testnet-a",
+  "ordered_restart_batches": [
+    {
+      "validator_ids": ["val-a", "val-b"],
+      "verdict": "proceed",
+      "reason_codes": ["ORDER_BY_ROLE_AND_PRIORITY", "ESTIMATED_QUORUM_WITHIN_MARGIN"]
+    },
+    {
+      "validator_ids": ["val-c"],
+      "verdict": "pause",
+      "reason_codes": ["PROJECTED_QUORUM_FLOOR_BREACH", "ROLLBACK_TRIGGER_PRESENT"]
+    }
+  ],
+  "plan_id": "rollback-backfire-plan",
+  "reason_text": {
+    "PROJECTED_QUORUM_FLOOR_BREACH": "Projected live voting share would fall below the safety floor.",
+    "ROLLBACK_TRIGGER_PRESENT": "An explicit rollback trigger was observed for the next step."
+  },
+  "restart_batch_plan_schema_version": "1.0.0",
+  "run_id": "demo-backfire-001",
+  "schema_family": "pft.replayable_validator_restart_batch_planner",
+  "source_path": "fixtures/rollback-backfire/restart_plan.json",
+  "verdict_counts": {
+    "defer": 0,
+    "pause": 1,
+    "proceed": 1
+  },
+  "window_id": "window-backfire-001"
+}

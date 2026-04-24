@@ -1,0 +1,358 @@
+{
+  "bundle_schema_version": "1.0.0",
+  "bundle_id": "rollback-backfire-demo-backfire-001-handoff",
+  "generated_at": "2026-04-24T12:46:14+00:00",
+  "scenario_id": "rollback-backfire",
+  "overall_verdict": "rollback_recommended",
+  "overall_confidence": 0.94,
+  "recommended_next_action": "stop_scoring_and_open_rollback_handoff",
+  "reason_codes": [
+    "BACKFIRE_DETECTED",
+    "CURRENT_BATCH_SYNC_LOSS",
+    "EARLIER_CONTAINMENT_REQUIRED",
+    "ESTIMATED_QUORUM_WITHIN_MARGIN",
+    "ORDER_BY_ROLE_AND_PRIORITY",
+    "PROJECTED_QUORUM_FLOOR_BREACH",
+    "RELIABILITY_REGRESSED",
+    "ROLLBACK_DOMINANT",
+    "ROLLBACK_MATCH",
+    "ROLLBACK_THRESHOLD_BREACHED",
+    "ROLLBACK_TRIGGER_PRESENT"
+  ],
+  "handoff_sequence": [
+    {
+      "step": 1,
+      "module_key": "restart_planning",
+      "consumer": "checkpoint_tracking",
+      "purpose": "Use rehearsal plan risk and batch ordering as the rollout baseline."
+    },
+    {
+      "step": 2,
+      "module_key": "checkpoint_tracking",
+      "consumer": "recovery_attribution",
+      "purpose": "Confirm whether the active batch stayed healthy before evaluating mitigation efficacy."
+    },
+    {
+      "step": 3,
+      "module_key": "recovery_attribution",
+      "consumer": "threshold_calibration",
+      "purpose": "Tie mitigation outcome deltas to threshold recommendations and confidence."
+    },
+    {
+      "step": 4,
+      "module_key": "threshold_calibration",
+      "consumer": "downstream_scoring_or_operator_review",
+      "purpose": "Apply threshold posture without rereading every raw upstream artifact."
+    }
+  ],
+  "module_order": [
+    "restart_planning",
+    "checkpoint_tracking",
+    "recovery_attribution",
+    "threshold_calibration"
+  ],
+  "modules": {
+    "restart_planning": {
+      "module_key": "restart_planning",
+      "source_module": "restart_batch_planner",
+      "input_path": "fixtures/rollback-backfire/restart_plan.json",
+      "source_schema_family": "pft.replayable_validator_restart_batch_planner",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-backfire-001",
+        "generated_at": "2026-04-24T02:05:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "rollback-backfire-plan"
+      },
+      "verdict": "pause",
+      "reason_codes": [
+        "ESTIMATED_QUORUM_WITHIN_MARGIN",
+        "ORDER_BY_ROLE_AND_PRIORITY",
+        "PROJECTED_QUORUM_FLOOR_BREACH",
+        "ROLLBACK_TRIGGER_PRESENT"
+      ],
+      "confidence": 0.5,
+      "recommended_next_action": "hold_restart_and_review_risk",
+      "evidence_refs": [
+        {
+          "type": "restart_batch",
+          "id": "batch-1",
+          "verdict": "proceed",
+          "validator_ids": [
+            "val-a",
+            "val-b"
+          ],
+          "reason_codes": [
+            "ORDER_BY_ROLE_AND_PRIORITY",
+            "ESTIMATED_QUORUM_WITHIN_MARGIN"
+          ]
+        },
+        {
+          "type": "restart_batch",
+          "id": "batch-2",
+          "verdict": "pause",
+          "validator_ids": [
+            "val-c"
+          ],
+          "reason_codes": [
+            "PROJECTED_QUORUM_FLOOR_BREACH",
+            "ROLLBACK_TRIGGER_PRESENT"
+          ]
+        },
+        {
+          "type": "reason_text",
+          "id": "PROJECTED_QUORUM_FLOOR_BREACH",
+          "detail": "Projected live voting share would fall below the safety floor."
+        },
+        {
+          "type": "reason_text",
+          "id": "ROLLBACK_TRIGGER_PRESENT",
+          "detail": "An explicit rollback trigger was observed for the next step."
+        }
+      ],
+      "summary": {
+        "plan_id": "rollback-backfire-plan",
+        "window_id": "window-backfire-001",
+        "batch_count": 2,
+        "max_estimated_quorum_exposure": 0.52,
+        "verdict_counts": {
+          "defer": 0,
+          "pause": 1,
+          "proceed": 1
+        }
+      }
+    },
+    "checkpoint_tracking": {
+      "module_key": "checkpoint_tracking",
+      "source_module": "rolling_restart_checkpoint_tracker",
+      "input_path": "fixtures/rollback-backfire/checkpoint_decision.json",
+      "source_schema_family": "pft.rolling_restart_checkpoint_tracker_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-backfire-001",
+        "generated_at": "2026-04-24T02:10:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "backfire-checkpoint-001"
+      },
+      "verdict": "rollback_batch",
+      "reason_codes": [
+        "CURRENT_BATCH_SYNC_LOSS",
+        "ROLLBACK_THRESHOLD_BREACHED"
+      ],
+      "confidence": 0.38,
+      "recommended_next_action": "trigger_operator_rollback_review",
+      "evidence_refs": [
+        {
+          "type": "reason_text",
+          "id": "CURRENT_BATCH_SYNC_LOSS",
+          "detail": "The restarted batch failed to recover sync share."
+        },
+        {
+          "type": "reason_text",
+          "id": "ROLLBACK_THRESHOLD_BREACHED",
+          "detail": "Projected live voting share and peer health fell below rollback floors."
+        },
+        {
+          "type": "checkpoint_metrics",
+          "id": "backfire-checkpoint-001",
+          "detail": {
+            "current_batch_peer_ratio": 0.41,
+            "current_batch_sync_share": 0.52,
+            "projected_live_peer_ratio": 0.38,
+            "projected_live_sync_share": 0.49,
+            "projected_live_voting_share": 0.44
+          }
+        }
+      ],
+      "summary": {
+        "checkpoint_id": "backfire-checkpoint-001",
+        "current_batch": {
+          "batch_id": "batch-02",
+          "validator_ids": [
+            "val-c"
+          ]
+        },
+        "next_batch": null,
+        "metrics": {
+          "current_batch_peer_ratio": 0.41,
+          "current_batch_sync_share": 0.52,
+          "projected_live_peer_ratio": 0.38,
+          "projected_live_sync_share": 0.49,
+          "projected_live_voting_share": 0.44
+        }
+      }
+    },
+    "recovery_attribution": {
+      "module_key": "recovery_attribution",
+      "source_module": "validator_recovery_outcome_attribution",
+      "input_path": "fixtures/rollback-backfire/recovery_attribution.json",
+      "source_schema_family": "pft.validator_recovery_outcome_attribution_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-backfire-001",
+        "generated_at": "2026-04-24T02:15:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "rollback-backfire-attribution"
+      },
+      "verdict": "backfire_detected",
+      "reason_codes": [
+        "ROLLBACK_DOMINANT",
+        "RELIABILITY_REGRESSED",
+        "BACKFIRE_DETECTED"
+      ],
+      "confidence": 0.94,
+      "recommended_next_action": "rollback_or_containment_review",
+      "evidence_refs": [
+        {
+          "type": "reason_text",
+          "id": "ROLLBACK_DOMINANT",
+          "detail": "Checkpoint evidence is dominated by rollback decisions."
+        },
+        {
+          "type": "reason_text",
+          "id": "RELIABILITY_REGRESSED",
+          "detail": "Observed reliability deteriorated after the action window."
+        },
+        {
+          "type": "reason_text",
+          "id": "BACKFIRE_DETECTED",
+          "detail": "The mitigation path materially worsened reliability."
+        },
+        {
+          "type": "action_efficacy",
+          "id": "peer-reseed",
+          "detail": {
+            "action_id": "peer-reseed",
+            "efficacy_score": 12,
+            "efficacy_verdict": "worsened_reliability",
+            "estimated_reliability_contribution": -0.09,
+            "reason_codes": [
+              "ACTION_WORSENED_RELIABILITY"
+            ]
+          }
+        },
+        {
+          "type": "runbook_threshold_recommendation",
+          "id": "tighten-rollback-thresholds",
+          "detail": {
+            "action": "tighten",
+            "rationale": "The failed window indicates rollback thresholds should trigger sooner.",
+            "recommendation_id": "tighten-rollback-thresholds",
+            "suggested_value": 0.5,
+            "threshold": "checkpoint.min_live_voting_share"
+          }
+        }
+      ],
+      "summary": {
+        "incident_id": "incident-backfire-001",
+        "attribution_id": "rollback-backfire-attribution",
+        "reliability_deltas": {
+          "availability_delta": -0.11,
+          "incident_rate_delta": 0.9,
+          "reliability_score_delta": -0.19,
+          "sync_delta": -0.14
+        },
+        "evidence_summary": {
+          "checkpoint_metrics": {
+            "continue_ratio": 0.0,
+            "pause_ratio": 0.25,
+            "rollback_ratio": 0.75
+          },
+          "restart_batch_plan_id": "rollback-backfire-plan",
+          "root_cause_confidence": 0.92,
+          "root_cause_verdict": "likely_bad_config_push"
+        }
+      }
+    },
+    "threshold_calibration": {
+      "module_key": "threshold_calibration",
+      "source_module": "validator_runbook_threshold_calibration",
+      "input_path": "fixtures/rollback-backfire/threshold_calibration.json",
+      "source_schema_family": "pft.validator_runbook_threshold_calibration_output",
+      "source_schema_version": "1.0.0",
+      "run_metadata": {
+        "run_id": "demo-backfire-001",
+        "generated_at": "2026-04-24T02:20:00+00:00",
+        "network": "testnet-a",
+        "source_object_id": "rollback-backfire-thresholds"
+      },
+      "verdict": "rollback",
+      "reason_codes": [
+        "ROLLBACK_MATCH",
+        "EARLIER_CONTAINMENT_REQUIRED"
+      ],
+      "confidence": 0.93,
+      "recommended_next_action": "tighten_thresholds_before_next_rollout",
+      "evidence_refs": [
+        {
+          "type": "recommended_profile",
+          "id": "tight-rollback",
+          "detail": {
+            "profile_id": "tight-rollback",
+            "chosen_action": "rollback",
+            "expected_action": "rollback",
+            "timing_delta_minutes": 0,
+            "confidence": 0.93,
+            "reason_codes": [
+              "ROLLBACK_MATCH"
+            ],
+            "recommended_changes": [
+              {
+                "target": "rollback_thresholds",
+                "direction": "tighten",
+                "reason_codes": [
+                  "EARLIER_CONTAINMENT_REQUIRED"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "threshold_change_summary",
+          "id": "1",
+          "detail": {
+            "change": "rollback_thresholds:tighten",
+            "supporting_profiles": 1
+          }
+        }
+      ],
+      "summary": {
+        "replay_id": "rollback-backfire-thresholds",
+        "window_id": "window-backfire-001",
+        "recommended_profile_id": "tight-rollback",
+        "recommended_profile_label": "Tighter rollback profile",
+        "chosen_action": "rollback"
+      }
+    }
+  },
+  "evidence_index": [
+    {
+      "module_key": "restart_planning",
+      "input_path": "fixtures/rollback-backfire/restart_plan.json",
+      "verdict": "pause",
+      "recommended_next_action": "hold_restart_and_review_risk"
+    },
+    {
+      "module_key": "checkpoint_tracking",
+      "input_path": "fixtures/rollback-backfire/checkpoint_decision.json",
+      "verdict": "rollback_batch",
+      "recommended_next_action": "trigger_operator_rollback_review"
+    },
+    {
+      "module_key": "recovery_attribution",
+      "input_path": "fixtures/rollback-backfire/recovery_attribution.json",
+      "verdict": "backfire_detected",
+      "recommended_next_action": "rollback_or_containment_review"
+    },
+    {
+      "module_key": "threshold_calibration",
+      "input_path": "fixtures/rollback-backfire/threshold_calibration.json",
+      "verdict": "rollback",
+      "recommended_next_action": "tighten_thresholds_before_next_rollout"
+    }
+  ],
+  "consumer_guidance": {
+    "scoring_workflow": "Trust overall_verdict, overall_confidence, recommended_next_action, and per-module summaries before opening raw inputs.",
+    "manual_review_workflow": "Open raw inputs only when overall_verdict is manual_review_required or rollback_recommended, or when a module summary omits evidence needed for adjudication."
+  }
+}
